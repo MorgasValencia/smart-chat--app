@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart AI Chat Assistant</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>AI Chat Assistant</h1>
+        <p>Powered by ChatGPT AI</p>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="message bot-message">
+          <p>Hey there! I'm your AI assistant. How can I help you today?</p>
+        </div>
+      </div>
+      <div class="input-area">
+        <input
+          type="text"
+          id="userInput"
+          placeholder="Type your message here..."
+        />
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+    <script>
+      async function sendMessage() {
+        const input = document.getElementById("userInput");
+        const chatBox = document.getElementById("chatBox");
+        const userMessage = input.value.trim();
+
+        if (!userMessage) return;
+
+        // Add user message to chat
+        chatBox.innerHTML += `
+                <div class="message user-message">
+                    <p>${userMessage}</p>
+                </div>`;
+
+        input.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // Add loading indicator
+        chatBox.innerHTML += `
+                <div class="message bot-message" id="loading">
+                    <p>Thinking...</p>
+                </div>`;
+
+        // Send to our server
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: userMessage }),
+        });
+
+        const data = await response.json();
+
+        // Remove loading and add real response
+        document.getElementById("loading").remove();
+        chatBox.innerHTML += `
+                <div class="message bot-message">
+                    <p>${data.reply}</p>
+                </div>`;
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      // Allow Enter key to send message
+      document
+        .getElementById("userInput")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") sendMessage();
+        });
+    </script>
+  </body>
+</html>
