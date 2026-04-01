@@ -27,4 +27,4 @@ An AI-powered chat assistant built with Node.js, Express and the Anthropic Claud
 
 ## Author
 
-Valencia Mogashoa
+Valencia Morgas
